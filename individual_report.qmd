@@ -1,0 +1,477 @@
+---
+title: "Who Faces the Most Severe Outcomes in NYC Pedestrian and Bicycle Crashes?"
+subtitle: "Individual Research Report | Collide-oscope | STA 9750"
+author: "Mahisa Alam"
+date: "2026-12-13"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    code-fold: true
+    code-tools: true
+    embed-resources: true
+    output-file: individual_report.html
+execute:
+  echo: true
+  warning: false
+  message: false
+  freeze: false
+---
+
+## Introduction
+
+As I went through the NYC collisions dataset for the first time, I immediately saw that while knowing the locations of crashes gives us some valuable information, it is not enough since two crashes can occur in the same location and result in very different injuries for their victims. Thus, the idea behind our group project *Collide-oscope* was to analyze what types of incidents lead to worse outcomes for pedestrians and cyclists.
+
+The scope of my investigation focuses on the victims' characteristics. Specifically, I want to find out whether victims' age plays any role in crash severity, whether this relation differs depending on the type of victim (pedestrian or cyclist) and whether vehicle type and victim's sex affect the results.
+
+## Research question
+
+**Does the relationship between age and injury severity differ by vehicle type and between pedestrians and bicyclists? Does recorded sex matter?**
+
+This study includes accidents in New York City that occurred between **January 2019 and December 2025**. The outcome variable of interest is **death or a certain serious-injury complaint by a person who was either seriously injured or dead**. This variable represents a reproducible proxy for serious injury, **neither** an established injury severity score nor the risk of injury per trip.
+
+For comparison of vehicles types, we restricted our attention to *persons struck by pedestrians in crashes with one vehicle only*, since this restriction tends to reduce significantly the proportion of bicycle trips. Comparisons of pedestrian-bicyclist and gender involve all persons.
+
+## Data sources
+
+I used our NYC Open Data Persons (`f55k-p6yu`) and Vehicles (`bm4k-52h4`) downloads; Crashes (`h9gi-nx95`) provides context. Run this from the project root with CSVs in `data/collisions/`.
+
+```{r}
+#| label: setup
+library(tidyverse)
+library(readr)
+library(fs)
+
+
+DATA_DIR <- fs::path(
+  "/Users",
+  Sys.info()[["user"]],
+  "STA9750-2026-FALL",
+  "data",
+  "collisions"
+)
+
+print(DATA_DIR)
+
+print(file.exists(
+  file.path(DATA_DIR, "persons.csv")
+))
+
+print(file.exists(
+  file.path(DATA_DIR, "vehicles.csv")
+))
+
+OUT_DIR <- fs::path("outputs", "mahisa_sq4")
+fs::dir_create(OUT_DIR, recurse = TRUE)
+
+required_files <- file.path(DATA_DIR, c("persons.csv", "vehicles.csv"))
+if (!all(fs::file_exists(required_files))) {
+  stop("Missing persons.csv or vehicles.csv. Run the team's 'R CODE - datasets' downloader in the project root first.")
+}
+
+persons <- read_csv(fs::path(DATA_DIR, "persons.csv"),
+                    col_types = cols(.default = col_character()), show_col_types = FALSE)
+vehicles <- read_csv(fs::path(DATA_DIR, "vehicles.csv"),
+                     col_types = cols(.default = col_character()), show_col_types = FALSE)
+
+names(persons) <- tolower(names(persons))
+names(vehicles) <- tolower(names(vehicles))
+
+person_cols <- c("collision_id", "crash_date", "person_type", "person_injury",
+                 "person_age", "person_sex", "complaint")
+vehicle_cols <- c("collision_id", "vehicle_id", "vehicle_type")
+stopifnot(all(person_cols %in% names(persons)))
+stopifnot(all(vehicle_cols %in% names(vehicles)))
+```
+
+Data sources: [NYC Motor Vehicle Collisions — Persons](https://data.cityofnewyork.us/resource/f55k-p6yu), [Vehicles](https://data.cityofnewyork.us/resource/bm4k-52h4), and [Crashes](https://data.cityofnewyork.us/resource/h9gi-nx95). The shared downloader requests dates beginning 2019-01-01 and ending before 2026-01-01.
+
+### Provenance
+
+Person in NYC Open Data documents the victims' details and the result; Vehicles describes the vehicle types and crashes. The police documentation is not a clinical register of injuries. We used the group's monthly data because one big API call failed.
+
+### Downloading the datasets
+
+This chunk of code represents the strategy used by the group to download the monthly APIs. This code is deliberately **not run by default** due to the fact that it will likely consume lots of storage space and make lots of API calls. The files can be obtained using this chunk once, deleting `eval: false`.
+
+```{r}
+#| label: data-acquisition
+#| eval: false
+library(httr2)
+library(readr)
+library(purrr)
+library(fs)
+
+fetch_monthly <- function(dataset_id, name,
+                          start = as.Date("2019-01-01"),
+                          end = as.Date("2026-01-01")) {
+  base_dir <- fs::path("data", "collisions")
+  chunk_dir <- fs::path(base_dir, paste0(name, "_chunks"))
+  fs::dir_create(chunk_dir, recurse = TRUE)
+  final_path <- fs::path(base_dir, paste0(name, ".csv"))
+  months <- seq(start, end, by = "month")
+  for (i in seq_len(length(months) - 1)) {
+    part <- fs::path(chunk_dir, paste0(name, "_", format(months[i], "%Y-%m"), ".csv"))
+    if (fs::file_exists(part)) next
+    offset <- 0L
+    pages <- list()
+    repeat {
+      where <- sprintf("crash_date >= '%sT00:00:00' AND crash_date < '%sT00:00:00'",
+                       months[i], months[i+1])
+      req <- httr2::request(paste0("https://data.cityofnewyork.us/resource/",
+                                   dataset_id, ".csv")) |>
+        httr2::req_url_query(`$where` = where, `$order` = ":id",
+                            `$limit` = 10000, `$offset` = offset) |>
+        httr2::req_timeout(180) |>
+        httr2::req_retry(max_tries = 5)
+      page <- req |>
+        httr2::req_perform() |>
+        httr2::resp_body_string() |>
+        readr::read_csv(col_types = readr::cols(.default = readr::col_character()))
+      pages[[length(pages) + 1]] <- page
+      if (nrow(page) < 10000) break
+      offset <- offset + 10000L
+    }
+    readr::write_csv(dplyr::bind_rows(pages), part)
+  }
+  pieces <- fs::dir_ls(chunk_dir, glob = "*.csv")
+  readr::write_csv(dplyr::bind_rows(purrr::map(pieces, ~ readr::read_csv(
+    .x, col_types = readr::cols(.default = readr::col_character())))), final_path)
+  invisible(final_path)
+}
+# fetch_monthly("f55k-p6yu", "persons")
+# fetch_monthly("bm4k-52h4", "vehicles")
+# fetch_monthly("h9gi-nx95", "crashes")
+```
+
+## Cleaning and severity
+
+A **severe** case, in our classification, is when `person_injury == "Killed"` **or** when the value of `complaint` refers to any of the severe injury types listed below. Those having `person_injury == "Unspecified"` do not fall into the nonsevere classification and are dropped from the data. We use the age range 0-100 to be consistent with the analysis shown on the slides.
+
+```{r}
+#| label: cleaning
+severe_complaints <- c(
+  "Fracture - Distorted - Dislocation", "Fracture - Dislocation",
+  "Internal", "Concussion", "Severe Bleeding", "Severe Lacerations",
+  "Crush Injuries", "Amputation", "Severe Burn", "Paralysis"
+)
+
+victims_all <- persons |>
+  mutate(
+    age = suppressWarnings(as.numeric(person_age)),
+    crash_day = as.Date(substr(crash_date, 1, 10)),
+    person_type = str_squish(person_type),
+    person_injury = str_squish(person_injury),
+    person_sex = str_to_upper(str_squish(person_sex)),
+    complaint = str_squish(complaint)
+  ) |>
+  filter(crash_day >= as.Date("2019-01-01"),
+         crash_day < as.Date("2026-01-01"),
+         person_type %in% c("Pedestrian", "Bicyclist"),
+         person_injury %in% c("Injured", "Killed"))
+
+# Audit exclusions before creating the final analytic sample.
+quality <- tibble(
+  measure = c("Pedestrians/bicyclists with known injury outcome",
+              "Missing or nonnumeric age",
+              "Age outside 0-100 (of nonmissing ages)",
+              "Valid age, injury outcome, and road-user type"),
+  count = c(nrow(victims_all),
+            sum(is.na(victims_all$age)),
+            sum(!is.na(victims_all$age) &
+                  (victims_all$age < 0 | victims_all$age > 100)),
+            sum(!is.na(victims_all$age) &
+                  victims_all$age >= 0 & victims_all$age <= 100))
+)
+print(quality)
+write_csv(quality, fs::path(OUT_DIR, "quality_summary.csv"))
+
+mahisa_severity <- victims_all |>
+  filter(!is.na(age), age >= 0, age <= 100) |>
+  mutate(
+    age_group = cut(age, breaks = c(-1, 17, 34, 49, 64, 100),
+                    labels = c("0-17", "18-34", "35-49", "50-64", "65+")),
+    severe = as.integer(person_injury == "Killed" |
+                        (!is.na(complaint) & complaint %in% severe_complaints)),
+    fatal = as.integer(person_injury == "Killed")
+  )
+
+print(mahisa_severity |> count(severe, name = "victims"))
+
+# Check the extent of unknown sex values in the cleaned sample.
+print(mahisa_severity |> count(person_sex, sort = TRUE))
+# Complaint patterns that may affect severity classification.
+print(mahisa_severity |> count(complaint, sort = TRUE) |> head(15))
+```
+
+**Data-quality note.** The previous tests revealed unrealistic raw ages (both negative ages and very high ages into the thousands). Injury complaint names are not a diagnosis, and there might be serious injuries that are not specifically classified and may be missed, leading to classification errors. Severity indicator for fatalities is always 1 no matter the injury complaint.
+
+### Why proportions matter
+
+Initially, my intention was to look at the frequency of severe injuries for each category. However, it turned out that this approach would be incorrect since not all the categories have equal number of records. There are way more records for sedans compared to trucks, for example, the frequencies will only show which category is more frequent. I decided to look at the proportion of those who suffered a severe injury or death among those who were injured or killed.
+
+### Data-quality decisions
+
+The original data had some impossible ages ranging from **-972** to **4,998**. Out of the **98,020** records of injured/killed pedestrian/bicyclist cases, **1,581** had an unusable age and **60** were out of the age 0–100 limit, reducing it to **96,379**. This higher age limit is more practical and less biological, and it excludes these records will introduce bias if the missing age is associated with different types of collisions.
+
+The `person_injury` variable has codes for `Injured`, `Killed`, and `Unspecified`, but does not capture serious nonfatal injury. Therefore, we used the `complaints` variable to determine some serious injuries where a fracture, internal injury, concussion, heavy bleeding, and many others qualify as a serious injury. This method is clear but has its weaknesses since sometimes the complaints can be vague or even incorrect. We have excluded all cases of unknown/unspecified injury status and missing/unknown sex when comparing sexes.
+
+## Age and road-user type
+
+In this first analysis the road-user comparison is made **without excluding bicyclists by a vehicle match**.
+
+```{r}
+#| label: age-road-user
+severe_age_results <- mahisa_severity |>
+  group_by(person_type, age_group) |>
+  summarise(n = n(), severe_cases = sum(severe),
+            severe_pct = 100 * mean(severe), .groups = "drop")
+print(severe_age_results)
+write_csv(severe_age_results, fs::path(OUT_DIR, "age_by_road_user.csv"))
+
+g_age <- ggplot(severe_age_results,
+                aes(x = age_group, y = severe_pct, fill = person_type)) +
+  geom_col(position = position_dodge(width = 0.75), width = 0.7) +
+  labs(title = "Serious or fatal outcomes by age and road-user type",
+       subtitle = "NYC injured/killed persons, 2019–2025",
+       x = "Age group", y = "Severe among recorded injured/killed (%)",
+       fill = "Road-user type") +
+  theme_minimal(base_size = 12)
+print(g_age)
+ggsave(fs::path(OUT_DIR, "age_road_user_severe.png"),
+       g_age, width = 9, height = 5.3, dpi = 300)
+```
+
+In my previous run on RStudio, the 65+ group had **14.5% severe outcomes among pedestrians** and **12.6% among bicyclists**. Each time this document renders the results are re-computed from the CSVs above.
+
+### Age patterns
+
+For pedestrians, severe injuries increase from **8.07%** for ages 0-17 years old to **14.5%** for ages 65+. For cyclists, the figures were **7.82%** and **12.6%** respectively. Both modes has similar age distribution trends, but pedestrian injury rates were slightly higher for each age bracket shown.
+
+## Recorded sex
+
+```{r}
+#| label: sex
+sex_results <- mahisa_severity |>
+  filter(person_sex %in% c("F", "M")) |>
+  group_by(person_type, person_sex) |>
+  summarise(n = n(), severe_cases = sum(severe),
+            severe_pct = 100 * mean(severe), .groups = "drop")
+print(sex_results)
+write_csv(sex_results, fs::path(OUT_DIR, "sex_by_road_user.csv"))
+
+g_sex <- ggplot(sex_results,
+                aes(x = person_type, y = severe_pct, fill = person_sex)) +
+  geom_col(position = "dodge", width = 0.6) +
+  labs(title = "Serious or fatal outcomes by recorded sex",
+       subtitle = "Only records with F or M; unadjusted comparison",
+       x = "Road-user type", y = "Severe among recorded injured/killed (%)",
+       fill = "Recorded sex") +
+  theme_minimal(base_size = 12)
+print(g_sex)
+ggsave(fs::path(OUT_DIR, "sex_road_user_severe.png"),
+       g_sex, width = 8, height = 5, dpi = 300)
+```
+
+Previous calculations show that **11.4% males vs 9.02% females in pedestrians** and **8.80% males vs 7.51% females in bicyclists**. These were not adjusted for anything, and therefore, they do not capture the influence of sex independently.
+
+### Sex differences
+
+The severe effects were noted in **11.4%** of males and **9.02%** of females who sustained injuries resulting in death. For cyclists, these figures were **8.80%** and **7.51%**, respectively. The difference was more noticeable among pedestrians, however these figures are unadjusted and cannot determine the impact of sex.
+
+## Age and vehicle type
+
+**Why confine?** Pedestrian information can't be correlated with a *specific* car involved in an accident based solely on `collision_id`. We choose accidents where there is **one unique, non-missing vehicle ID and one vehicle line**, and then we join this to pedestrian information on `collision_id`. This allows us to correlate one *known* vehicle, but not necessarily one that is verified as a striking vehicle. This introduces a bias; don’t use this information for **bicyclists**.
+
+```{r}
+#| label: vehicle-join
+vehicle_counts <- vehicles |>
+  group_by(collision_id) |>
+  summarise(n_vehicles = n_distinct(vehicle_id), .groups = "drop")
+
+single_vehicles <- vehicles |>
+  semi_join(vehicle_counts |> filter(n_vehicles == 1), by = "collision_id") |>
+  group_by(collision_id) |>
+  filter(n() == 1, !is.na(vehicle_id), vehicle_id != "") |>
+  ungroup() |>
+  select(collision_id, vehicle_type)
+
+mahisa_vehicle_severe <- mahisa_severity |>
+  inner_join(single_vehicles, by = "collision_id", relationship = "many-to-one") |>
+  mutate(vehicle_group = case_when(
+    vehicle_type == "Sedan" ~ "Sedan",
+    vehicle_type == "Station Wagon/Sport Utility Vehicle" ~ "SUV",
+    vehicle_type %in% c("Pick-up Truck", "Box Truck", "Tractor Truck Diesel") ~ "Truck",
+    TRUE ~ "Other"
+  ))
+
+print(mahisa_vehicle_severe |> count(person_type, vehicle_group))
+
+vehicle_severe_results <- mahisa_vehicle_severe |>
+  filter(person_type == "Pedestrian",
+         vehicle_group %in% c("Sedan", "SUV", "Truck")) |>
+  group_by(age_group, vehicle_group) |>
+  summarise(n = n(), severe_cases = sum(severe),
+            severe_pct = 100 * mean(severe), .groups = "drop")
+print(vehicle_severe_results, n = Inf)
+write_csv(vehicle_severe_results, fs::path(OUT_DIR, "vehicle_age_severe.csv"))
+```
+
+### Vehicle matching
+
+One crash identifier may correspond to one individual involved in multiple car accidents. It would mean either repetition of records or assigning an injury to a wrong vehicle. In order to prevent this situation, I limited the comparison of cars to crashes where one row for a single vehicle could be identified and the ID was available. The result of such restrictive comparison is **59,464** linked injured-or-killed individuals: **57,994 pedestrians** and **1,470 cyclists**. All cyclists were included in `Other` group and not in sedans/SUVs/trucks groups, perhaps since a bicycle was considered as a single vehicle. It is not proven, however, so I am going to discuss sedan/SUV/trucks results for pedestrians only.
+
+### Vehicle figure
+
+This is the graph I used in our presentation in R studio. The truck line is highest among age groups but the truck sample is smaller.
+Here is the code to reproduce this comparison from the CSVs so that the figure can be checked instead of relying on trust.
+
+```{r}
+#| label: vehicle-age-plot
+#| echo: false
+#| fig-width: 9
+#| fig-height: 5.5
+g_vehicle <- ggplot(vehicle_severe_results,
+                    aes(x = age_group, y = severe_pct,
+                        color = vehicle_group, group = vehicle_group)) +
+  geom_line(linewidth = 1.1) +
+  geom_point(size = 2.6) +
+  labs(title = "Severe injury by age and vehicle type",
+       subtitle = "NYC pedestrians in single-recorded-vehicle crashes, 2019–2025",
+       x = "Age group", y = "Severe among recorded injured/killed (%)",
+       color = "Vehicle type",
+       caption = "Severe = killed or selected serious-injury complaint; descriptive, not adjusted.") +
+  theme_minimal(base_size = 12)
+print(g_vehicle)
+ggsave(fs::path(OUT_DIR, "vehicle_age_severe.png"),
+       g_vehicle, width = 9, height = 5.5, dpi = 300)
+```
+
+In my initial RStudio session, **pedestrians aged 65+** had proportions of severe outcome of **21.6% trucks**, **12.9% SUVs**, and **12.4% sedans**. This comparison is based on numbers, and there are far less trucks compared to sedans and SUVs.
+
+### Vehicle findings
+
+The truck category immediately catched my attention. For all five age categories, pedestrians involved in crashes with the selected truck categories were more likely to sustain serious injuries than those involved in crashes with sedans or SUVs. This was most apparent when it came to **people aged 65 and above**, where **21.6% involved with trucks**, while those involved with **SUVs were 12.9%, and those involving sedans were 12.4%.** Even for the age group 18-34, the percentage involving trucks was **11.0%,** while those involving sedans and SUVs were **7.77%** and **6.88%** respectively.
+
+## Uncertainty
+
+The graph above demonstrates only the point estimates. In order to show precision, the following graph uses **Wilson intervals** for each age-group vehicle combination. Intervals measure sampling variability of the binomial distribution, not bias or confounding.
+
+```{r}
+#| label: intervals
+wilson_interval <- function(k, n, z = 1.96) {
+  p <- k / n
+  denominator <- 1 + z^2 / n
+  center <- (p + z^2 / (2*n)) / denominator
+  margin <- z * sqrt(p * (1-p) / n + z^2 / (4*n^2)) / denominator
+  c(lower = 100 * (center - margin), upper = 100 * (center + margin))
+}
+
+intervals <- vehicle_severe_results |>
+  rowwise() |>
+  mutate(lower_95 = wilson_interval(severe_cases, n)["lower"],
+         upper_95 = wilson_interval(severe_cases, n)["upper"]) |>
+  ungroup()
+print(intervals, n = Inf)
+write_csv(intervals, fs::path(OUT_DIR, "vehicle_age_wilson_95ci.csv"))
+
+g_ci <- ggplot(intervals,
+               aes(x = age_group, y = severe_pct,
+                   color = vehicle_group, group = vehicle_group)) +
+  geom_line(linewidth = 0.85, position = position_dodge(width = 0.15)) +
+  geom_point(position = position_dodge(width = 0.15), size = 2) +
+  geom_errorbar(aes(ymin = lower_95, ymax = upper_95),
+                width = 0.12, position = position_dodge(width = 0.15)) +
+  labs(title = "Severe outcomes by age and vehicle: 95% intervals",
+       subtitle = "Pedestrians; single recorded vehicle; Wilson binomial intervals",
+       x = "Age group", y = "Severe among injured/killed (%)",
+       color = "Vehicle type") +
+  theme_minimal(base_size = 11)
+print(g_ci)
+ggsave(fs::path(OUT_DIR, "vehicle_age_severe_95ci.png"),
+       g_ci, width = 9, height = 5.5, dpi = 300)
+```
+
+### Precision
+
+The Wilson 95% confidence intervals shows the uncertainty associated with subgroup size, particularly in the small truck groups. However, these intervals do not address any errors in the assignment of vehicles, missing outcomes, or differential exposures and crashes. Consequently, the confidence intervals must go along with the graph but not replace an analysis of bias.
+
+## Interaction models
+
+These models help determine the consistency of observed differences with respect to **statistical interaction** but cannot be used to prove causation. The comparison is done between models with and without the interaction terms; the coefficients represent the odds in a sample of injured/killed cases.
+
+```{r}
+#| label: interaction-models
+#| error: false
+# Road-user × age: all eligible injured/killed pedestrians and bicyclists.
+model_people <- mahisa_severity |>
+  filter(person_sex %in% c("F", "M")) |>
+  mutate(person_type = factor(person_type),
+         person_sex = factor(person_sex))
+
+m0 <- glm(severe ~ age_group + person_type + person_sex,
+          data = model_people, family = binomial())
+m1 <- glm(severe ~ age_group * person_type + person_sex,
+          data = model_people, family = binomial())
+cat("\nAge × road-user interaction (likelihood ratio test):\n")
+print(anova(m0, m1, test = "Chisq"))
+
+# Age × vehicle category in the restricted PEDESTRIAN sample.
+model_vehicles <- mahisa_vehicle_severe |>
+  filter(person_type == "Pedestrian",
+         vehicle_group %in% c("Sedan", "SUV", "Truck"),
+         person_sex %in% c("F", "M")) |>
+  mutate(vehicle_group = factor(vehicle_group))
+
+v0 <- glm(severe ~ age_group + vehicle_group + person_sex,
+          data = model_vehicles, family = binomial())
+v1 <- glm(severe ~ age_group * vehicle_group + person_sex,
+          data = model_vehicles, family = binomial())
+cat("\nAge × vehicle-type interaction (likelihood ratio test):\n")
+print(anova(v0, v1, test = "Chisq"))
+```
+
+**Interpretation rule**: Small p-values may be interpreted as evidence for different age trends within this chosen sample, but not a causal effect of the vehicle. If sparse groups and instability are found, then the results should be reported with caution.
+
+### Model interpretation
+
+In order to determine if the relationship between age and severity of injury varied between different subgroups, I applied logistic regression models, both with and without interaction terms. For the age and road user type interaction term, p-value = 0.3594 and for the age and vehicle type interaction term, p-value = 0.3529. As both of the above values are greater than 0.05, there is no statistical evidence for either of the tests to suggest that the relationship varies in case of age and severity in these subgroups. It was interesting because from the graphs it could be seen that there were higher percentages of severe outcomes in case of older pedestrians and in case of truck involved accidents. But once again, it could mean that just because the difference can be seen graphically, it does not mean that there is any difference statistically.
+
+### Sensitivity check
+
+My first code at analyzing the data was only based on death alone. In that case, the same general pattern emerged: the rate of fatalities was higher for older age and the pedestrian groups associated with trucks tended to have larger proportions. When my group members decided to define "severe" injuries more broadly, I re-ran the analysis instead of using the initial fatality graph. These new results capture some nonfatal severe injuries and therefore have larger percentages. Finding the same general patterns with both definitions adds credibility to the analysis, although it is not really an independent test of the coding of the complaints. It has also reminded me to define my numerator and denominator when showing percentages.
+
+## Connection to earlier research
+
+My results relate to previous studies of pedestrian safety. Nicaj et al. (2006) identified the higher than average death rates among older New Yorkers; Roudsari et al. (2004) considered the variation in severity by type of vehicle. Complaint-based severe injuries have been included in my results, and therefore a comparison is not possible.
+
+## Limitations
+
+- **Quality of outcome**: "complaint" is an imperfect measure of seriousness due to misclassification errors in reporting certain kinds of injuries. In order to compare, use the same categories used by the group.
+- **Selection bias**: Ignoring the "unspecified" outcome and "invalid" ages is a selection bias, as the one-vehicle case-control study does not include cyclists.
+- **Exposure and confounding**: Not knowing distance, speed of vehicles at time of crash, designation of striking vehicle in multi-vehicle crashes, and other factors. 
+- **Precision**: The narrower age categories for trucks have wider confidence intervals. Check interval before making any differences among groups.
+
+### Future work
+
+I would enhance the association between vehicles and people (particularly for cyclists) in future work. I would also analyze both the wider definition of severe injury (as used in this work) and a definition which only included fatal injuries, to assess if similar trends were identified. Further, I would add further variables, for example; crash site, year, vehicle speed and road type, to assist in analyzing why variation exists in the level of injury sustained. Lastly, I would collaborate with others to agree on a common definition of severe injury to use for all analyzes. Such enhancements may allow us to further assess if the trends we identified continue to hold true when taking into account other variables associated with car crashes.
+
+## Conclusion
+
+This study began from my interest in understanding the characteristics of those that are most likely to suffer the worse consequences of collisions between vehicles, pedestrians, and bicycles in NYC. The main finding is that serious or fatal outcomes are often overrepresented with the recorded injuries at more advanced ages. The proportions are slightly higher for pedestrians compared with bicyclists and the proportion is especially high for the selected type of trucks in case of the restricted pedestrian dataset. Some differences were found also by sex.
+
+The associations relates to the sample of injured or killed people rather than risk per trip. The match of vehicles is very limited and the definition of severity is imperfect. Given these limitations, the results indicate the reasons why victim characteristics matter along with those of drivers, vehicles, timing, and location.
+
+## Sources
+
+Nicaj et al. (2006), [older pedestrian fatalities in New York City](https://pubmed.ncbi.nlm.nih.gov/17170193/). Roudsari et al. (2004), [vehicle type and pedestrian injury severity](https://pmc.ncbi.nlm.nih.gov/articles/PMC1730093/).
+
+NYC Open Data. *Motor Vehicle Collisions—Persons* (`f55k-p6yu`); *Motor Vehicle Collisions—Vehicles* (`bm4k-52h4`); *Motor Vehicle Collisions—Crashes* (`h9gi-nx95`). Source pages are linked above. The complaint categories are not a clinical severity scale.
+
+## AI Usage Statement
+
+::: {.callout-note title="AI Usage Statement" collapse="true"}
+
+ChatGPT was used to help write the code in this project, but all non-code text was generated without the use of any Generative AI tools. Additionally, ChatGPT was used to provide additional background information on the topic and to brainstorm ideas for the final open-ended prompt.
+
+:::
