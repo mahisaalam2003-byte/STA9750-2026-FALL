@@ -4066,15 +4066,15 @@ vertical-align: -.125em;
    
   <ul class="collapse">
   <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
-  <li><a href="#research-question" id="toc-research-question" class="nav-link" data-scroll-target="#research-question">Research question</a></li>
-  <li><a href="#data-sources" id="toc-data-sources" class="nav-link" data-scroll-target="#data-sources">Data sources</a></li>
-  <li><a href="#cleaning-and-severity" id="toc-cleaning-and-severity" class="nav-link" data-scroll-target="#cleaning-and-severity">Cleaning and severity</a></li>
-  <li><a href="#age-and-road-user-type" id="toc-age-and-road-user-type" class="nav-link" data-scroll-target="#age-and-road-user-type">Age and road-user type</a></li>
-  <li><a href="#recorded-sex" id="toc-recorded-sex" class="nav-link" data-scroll-target="#recorded-sex">Recorded sex</a></li>
-  <li><a href="#age-and-vehicle-type" id="toc-age-and-vehicle-type" class="nav-link" data-scroll-target="#age-and-vehicle-type">Age and vehicle type</a></li>
+  <li><a href="#research-question" id="toc-research-question" class="nav-link" data-scroll-target="#research-question">Research Question</a></li>
+  <li><a href="#data-sources" id="toc-data-sources" class="nav-link" data-scroll-target="#data-sources">Data Sources</a></li>
+  <li><a href="#cleaning-and-severity" id="toc-cleaning-and-severity" class="nav-link" data-scroll-target="#cleaning-and-severity">Cleaning And Severity</a></li>
+  <li><a href="#age-and-road-user-type" id="toc-age-and-road-user-type" class="nav-link" data-scroll-target="#age-and-road-user-type">Age And Road-User Type</a></li>
+  <li><a href="#recorded-sex" id="toc-recorded-sex" class="nav-link" data-scroll-target="#recorded-sex">Recorded Sex</a></li>
+  <li><a href="#age-and-vehicle-type" id="toc-age-and-vehicle-type" class="nav-link" data-scroll-target="#age-and-vehicle-type">Age And Vehicle Type</a></li>
   <li><a href="#uncertainty" id="toc-uncertainty" class="nav-link" data-scroll-target="#uncertainty">Uncertainty</a></li>
-  <li><a href="#interaction-models" id="toc-interaction-models" class="nav-link" data-scroll-target="#interaction-models">Interaction models</a></li>
-  <li><a href="#connection-to-earlier-research" id="toc-connection-to-earlier-research" class="nav-link" data-scroll-target="#connection-to-earlier-research">Connection to earlier research</a></li>
+  <li><a href="#interaction-models" id="toc-interaction-models" class="nav-link" data-scroll-target="#interaction-models">Interaction Models</a></li>
+  <li><a href="#connection-to-earlier-research" id="toc-connection-to-earlier-research" class="nav-link" data-scroll-target="#connection-to-earlier-research">Connection To Earlier Research</a></li>
   <li><a href="#limitations" id="toc-limitations" class="nav-link" data-scroll-target="#limitations">Limitations</a></li>
   <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
   <li><a href="#sources" id="toc-sources" class="nav-link" data-scroll-target="#sources">Sources</a></li>
@@ -4123,13 +4123,13 @@ vertical-align: -.125em;
 <p>The scope of my investigation focuses on the victims’ characteristics. Specifically, I want to find out whether victims’ age plays any role in crash severity, whether this relation differs depending on the type of victim (pedestrian or cyclist) and whether vehicle type and victim’s sex affect the results.</p>
 </section>
 <section id="research-question" class="level2">
-<h2 class="anchored" data-anchor-id="research-question">Research question</h2>
+<h2 class="anchored" data-anchor-id="research-question">Research Question</h2>
 <p><strong>Does the relationship between age and injury severity differ by vehicle type and between pedestrians and bicyclists? Does recorded sex matter?</strong></p>
 <p>This study includes accidents in New York City that occurred between <strong>January 2019 and December 2025</strong>. The outcome variable of interest is <strong>death or a certain serious-injury complaint by a person who was either seriously injured or dead</strong>. This variable represents a reproducible proxy for serious injury, <strong>neither</strong> an established injury severity score nor the risk of injury per trip.</p>
 <p>For comparison of vehicles types, we restricted our attention to <em>persons struck by pedestrians in crashes with one vehicle only</em>, since this restriction tends to reduce significantly the proportion of bicycle trips. Comparisons of pedestrian-bicyclist and gender involve all persons.</p>
 </section>
 <section id="data-sources" class="level2">
-<h2 class="anchored" data-anchor-id="data-sources">Data sources</h2>
+<h2 class="anchored" data-anchor-id="data-sources">Data Sources</h2>
 <p>I used our NYC Open Data Persons (<code>f55k-p6yu</code>) and Vehicles (<code>bm4k-52h4</code>) downloads; Crashes (<code>h9gi-nx95</code>) provides context. Run this from the project root with CSVs in <code>data/collisions/</code>.</p>
 <div class="cell">
 <details class="code-fold">
@@ -4201,7 +4201,7 @@ vertical-align: -.125em;
 <p>Person in NYC Open Data documents the victims’ details and the result; Vehicles describes the vehicle types and crashes. The police documentation is not a clinical register of injuries. We used the group’s monthly data because one big API call failed.</p>
 </section>
 <section id="downloading-the-datasets" class="level3">
-<h3 class="anchored" data-anchor-id="downloading-the-datasets">Downloading the datasets</h3>
+<h3 class="anchored" data-anchor-id="downloading-the-datasets">Downloading The Datasets</h3>
 <p>This chunk of code represents the strategy used by the group to download the monthly APIs. This code is deliberately <strong>not run by default</strong> due to the fact that it will likely consume lots of storage space and make lots of API calls. The files can be obtained using this chunk once, deleting <code>eval: false</code>.</p>
 <div class="cell">
 <details class="code-fold">
@@ -4256,7 +4256,7 @@ vertical-align: -.125em;
 </section>
 </section>
 <section id="cleaning-and-severity" class="level2">
-<h2 class="anchored" data-anchor-id="cleaning-and-severity">Cleaning and severity</h2>
+<h2 class="anchored" data-anchor-id="cleaning-and-severity">Cleaning And Severity</h2>
 <p>A <strong>severe</strong> case, in our classification, is when <code>person_injury == &quot;Killed&quot;</code> <strong>or</strong> when the value of <code>complaint</code> refers to any of the severe injury types listed below. Those having <code>person_injury == &quot;Unspecified&quot;</code> do not fall into the nonsevere classification and are dropped from the data. We use the age range 0-100 to be consistent with the analysis shown on the slides.</p>
 <div class="cell">
 <details class="code-fold">
@@ -4368,19 +4368,19 @@ vertical-align: -.125em;
 15 Complaint of Pain                     96</code></pre>
 </div>
 </div>
-<p><strong>Data-quality note.</strong> The previous tests revealed unrealistic raw ages (both negative ages and very high ages into the thousands). Injury complaint names are not a diagnosis, and there might be serious injuries that are not specifically classified and may be missed, leading to classification errors. Severity indicator for fatalities is always 1 no matter the injury complaint.</p>
+<p><strong>Data-Quality Note.</strong> The previous tests revealed unrealistic raw ages (both negative ages and very high ages into the thousands). Injury complaint names are not a diagnosis, and there might be serious injuries that are not specifically classified and may be missed, leading to classification errors. Severity indicator for fatalities is always 1 no matter the injury complaint.</p>
 <section id="why-proportions-matter" class="level3">
-<h3 class="anchored" data-anchor-id="why-proportions-matter">Why proportions matter</h3>
+<h3 class="anchored" data-anchor-id="why-proportions-matter">Why Proportions Matter</h3>
 <p>Initially, my intention was to look at the frequency of severe injuries for each category. However, it turned out that this approach would be incorrect since not all the categories have equal number of records. There are way more records for sedans compared to trucks, for example, the frequencies will only show which category is more frequent. I decided to look at the proportion of those who suffered a severe injury or death among those who were injured or killed.</p>
 </section>
 <section id="data-quality-decisions" class="level3">
-<h3 class="anchored" data-anchor-id="data-quality-decisions">Data-quality decisions</h3>
+<h3 class="anchored" data-anchor-id="data-quality-decisions">Data-Quality Decisions</h3>
 <p>The original data had some impossible ages ranging from <strong>-972</strong> to <strong>4,998</strong>. Out of the <strong>98,020</strong> records of injured/killed pedestrian/bicyclist cases, <strong>1,581</strong> had an unusable age and <strong>60</strong> were out of the age 0–100 limit, reducing it to <strong>96,379</strong>. This higher age limit is more practical and less biological, and it excludes these records will introduce bias if the missing age is associated with different types of collisions.</p>
 <p>The <code>person_injury</code> variable has codes for <code>Injured</code>, <code>Killed</code>, and <code>Unspecified</code>, but does not capture serious nonfatal injury. Therefore, we used the <code>complaints</code> variable to determine some serious injuries where a fracture, internal injury, concussion, heavy bleeding, and many others qualify as a serious injury. This method is clear but has its weaknesses since sometimes the complaints can be vague or even incorrect. We have excluded all cases of unknown/unspecified injury status and missing/unknown sex when comparing sexes.</p>
 </section>
 </section>
 <section id="age-and-road-user-type" class="level2">
-<h2 class="anchored" data-anchor-id="age-and-road-user-type">Age and road-user type</h2>
+<h2 class="anchored" data-anchor-id="age-and-road-user-type">Age And Road-User Type</h2>
 <p>In this first analysis the road-user comparison is made <strong>without excluding bicyclists by a vehicle match</strong>.</p>
 <div class="cell">
 <details class="code-fold">
@@ -4435,12 +4435,12 @@ vertical-align: -.125em;
 </div>
 <p>In my previous run on RStudio, the 65+ group had <strong>14.5% severe outcomes among pedestrians</strong> and <strong>12.6% among bicyclists</strong>. Each time this document renders the results are re-computed from the CSVs above.</p>
 <section id="age-patterns" class="level3">
-<h3 class="anchored" data-anchor-id="age-patterns">Age patterns</h3>
+<h3 class="anchored" data-anchor-id="age-patterns">Age Patterns</h3>
 <p>For pedestrians, severe injuries increase from <strong>8.07%</strong> for ages 0-17 years old to <strong>14.5%</strong> for ages 65+. For cyclists, the figures were <strong>7.82%</strong> and <strong>12.6%</strong> respectively. Both modes has similar age distribution trends, but pedestrian injury rates were slightly higher for each age bracket shown.</p>
 </section>
 </section>
 <section id="recorded-sex" class="level2">
-<h2 class="anchored" data-anchor-id="recorded-sex">Recorded sex</h2>
+<h2 class="anchored" data-anchor-id="recorded-sex">Recorded Sex</h2>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -4489,13 +4489,13 @@ vertical-align: -.125em;
 </div>
 <p>Previous calculations show that <strong>11.4% males vs 9.02% females in pedestrians</strong> and <strong>8.80% males vs 7.51% females in bicyclists</strong>. These were not adjusted for anything, and therefore, they do not capture the influence of sex independently.</p>
 <section id="sex-differences" class="level3">
-<h3 class="anchored" data-anchor-id="sex-differences">Sex differences</h3>
+<h3 class="anchored" data-anchor-id="sex-differences">Sex Differences</h3>
 <p>The severe effects were noted in <strong>11.4%</strong> of males and <strong>9.02%</strong> of females who sustained injuries resulting in death. For cyclists, these figures were <strong>8.80%</strong> and <strong>7.51%</strong>, respectively. The difference was more noticeable among pedestrians, however these figures are unadjusted and cannot determine the impact of sex.</p>
 </section>
 </section>
 <section id="age-and-vehicle-type" class="level2">
-<h2 class="anchored" data-anchor-id="age-and-vehicle-type">Age and vehicle type</h2>
-<p><strong>Why confine?</strong> Pedestrian information can’t be correlated with a <em>specific</em> car involved in an accident based solely on <code>collision_id</code>. We choose accidents where there is <strong>one unique, non-missing vehicle ID and one vehicle line</strong>, and then we join this to pedestrian information on <code>collision_id</code>. This allows us to correlate one <em>known</em> vehicle, but not necessarily one that is verified as a striking vehicle. This introduces a bias; don’t use this information for <strong>bicyclists</strong>.</p>
+<h2 class="anchored" data-anchor-id="age-and-vehicle-type">Age And Vehicle Type</h2>
+<p><strong>Why Confine?</strong> Pedestrian information can’t be correlated with a <em>specific</em> car involved in an accident based solely on <code>collision_id</code>. We choose accidents where there is <strong>one unique, non-missing vehicle ID and one vehicle line</strong>, and then we join this to pedestrian information on <code>collision_id</code>. This allows us to correlate one <em>known</em> vehicle, but not necessarily one that is verified as a striking vehicle. This introduces a bias; don’t use this information for <strong>bicyclists</strong>.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -4567,11 +4567,11 @@ vertical-align: -.125em;
 </details>
 </div>
 <section id="vehicle-matching" class="level3">
-<h3 class="anchored" data-anchor-id="vehicle-matching">Vehicle matching</h3>
+<h3 class="anchored" data-anchor-id="vehicle-matching">Vehicle Matching</h3>
 <p>One crash identifier may correspond to one individual involved in multiple car accidents. It would mean either repetition of records or assigning an injury to a wrong vehicle. In order to prevent this situation, I limited the comparison of cars to crashes where one row for a single vehicle could be identified and the ID was available. The result of such restrictive comparison is <strong>59,464</strong> linked injured-or-killed individuals: <strong>57,994 pedestrians</strong> and <strong>1,470 cyclists</strong>. All cyclists were included in <code>Other</code> group and not in sedans/SUVs/trucks groups, perhaps since a bicycle was considered as a single vehicle. It is not proven, however, so I am going to discuss sedan/SUV/trucks results for pedestrians only.</p>
 </section>
 <section id="vehicle-figure" class="level3">
-<h3 class="anchored" data-anchor-id="vehicle-figure">Vehicle figure</h3>
+<h3 class="anchored" data-anchor-id="vehicle-figure">Vehicle Figure</h3>
 <p>This is the graph I used in our presentation in R studio. The truck line is highest among age groups but the truck sample is smaller. Here is the code to reproduce this comparison from the CSVs so that the figure can be checked instead of relying on trust.</p>
 <div class="cell">
 <div class="cell-output-display">
@@ -4585,7 +4585,7 @@ vertical-align: -.125em;
 <p>In my initial RStudio session, <strong>pedestrians aged 65+</strong> had proportions of severe outcome of <strong>21.6% trucks</strong>, <strong>12.9% SUVs</strong>, and <strong>12.4% sedans</strong>. This comparison is based on numbers, and there are far less trucks compared to sedans and SUVs.</p>
 </section>
 <section id="vehicle-findings" class="level3">
-<h3 class="anchored" data-anchor-id="vehicle-findings">Vehicle findings</h3>
+<h3 class="anchored" data-anchor-id="vehicle-findings">Vehicle Findings</h3>
 <p>The truck category immediately catched my attention. For all five age categories, pedestrians involved in crashes with the selected truck categories were more likely to sustain serious injuries than those involved in crashes with sedans or SUVs. This was most apparent when it came to <strong>people aged 65 and above</strong>, where <strong>21.6% involved with trucks</strong>, while those involved with <strong>SUVs were 12.9%, and those involving sedans were 12.4%.</strong> Even for the age group 18-34, the percentage involving trucks was <strong>11.0%,</strong> while those involving sedans and SUVs were <strong>7.77%</strong> and <strong>6.88%</strong> respectively.</p>
 </section>
 </section>
@@ -4667,7 +4667,7 @@ vertical-align: -.125em;
 </section>
 </section>
 <section id="interaction-models" class="level2">
-<h2 class="anchored" data-anchor-id="interaction-models">Interaction models</h2>
+<h2 class="anchored" data-anchor-id="interaction-models">Interaction Models</h2>
 <p>These models help determine the consistency of observed differences with respect to <strong>statistical interaction</strong> but cannot be used to prove causation. The comparison is done between models with and without the interaction terms; the coefficients represent the odds in a sample of injured/killed cases.</p>
 <div class="cell">
 <details class="code-fold">
@@ -4734,18 +4734,18 @@ Model 2: severe ~ age_group * vehicle_group + person_sex
 2     41653      24653  8   8.8752   0.3529</code></pre>
 </div>
 </div>
-<p><strong>Interpretation rule</strong>: Small p-values may be interpreted as evidence for different age trends within this chosen sample, but not a causal effect of the vehicle. If sparse groups and instability are found, then the results should be reported with caution.</p>
+<p><strong>Interpretation Rule</strong>: Small p-values may be interpreted as evidence for different age trends within this chosen sample, but not a causal effect of the vehicle. If sparse groups and instability are found, then the results should be reported with caution.</p>
 <section id="model-interpretation" class="level3">
-<h3 class="anchored" data-anchor-id="model-interpretation">Model interpretation</h3>
+<h3 class="anchored" data-anchor-id="model-interpretation">Model Interpretation</h3>
 <p>In order to determine if the relationship between age and severity of injury varied between different subgroups, I applied logistic regression models, both with and without interaction terms. For the age and road user type interaction term, p-value = 0.3594 and for the age and vehicle type interaction term, p-value = 0.3529. As both of the above values are greater than 0.05, there is no statistical evidence for either of the tests to suggest that the relationship varies in case of age and severity in these subgroups. It was interesting because from the graphs it could be seen that there were higher percentages of severe outcomes in case of older pedestrians and in case of truck involved accidents. But once again, it could mean that just because the difference can be seen graphically, it does not mean that there is any difference statistically.</p>
 </section>
 <section id="sensitivity-check" class="level3">
-<h3 class="anchored" data-anchor-id="sensitivity-check">Sensitivity check</h3>
+<h3 class="anchored" data-anchor-id="sensitivity-check">Sensitivity Check</h3>
 <p>My first code at analyzing the data was only based on death alone. In that case, the same general pattern emerged: the rate of fatalities was higher for older age and the pedestrian groups associated with trucks tended to have larger proportions. When my group members decided to define “severe” injuries more broadly, I re-ran the analysis instead of using the initial fatality graph. These new results capture some nonfatal severe injuries and therefore have larger percentages. Finding the same general patterns with both definitions adds credibility to the analysis, although it is not really an independent test of the coding of the complaints. It has also reminded me to define my numerator and denominator when showing percentages.</p>
 </section>
 </section>
 <section id="connection-to-earlier-research" class="level2">
-<h2 class="anchored" data-anchor-id="connection-to-earlier-research">Connection to earlier research</h2>
+<h2 class="anchored" data-anchor-id="connection-to-earlier-research">Connection To Earlier Research</h2>
 <p>My results relate to previous studies of pedestrian safety. Nicaj et al. (2006) identified the higher than average death rates among older New Yorkers; Roudsari et al. (2004) considered the variation in severity by type of vehicle. Complaint-based severe injuries have been included in my results, and therefore a comparison is not possible.</p>
 </section>
 <section id="limitations" class="level2">
@@ -4757,7 +4757,7 @@ Model 2: severe ~ age_group * vehicle_group + person_sex
 <li><strong>Precision</strong>: The narrower age categories for trucks have wider confidence intervals. Check interval before making any differences among groups.</li>
 </ul>
 <section id="future-work" class="level3">
-<h3 class="anchored" data-anchor-id="future-work">Future work</h3>
+<h3 class="anchored" data-anchor-id="future-work">Future Work</h3>
 <p>I would enhance the association between vehicles and people (particularly for cyclists) in future work. I would also analyze both the wider definition of severe injury (as used in this work) and a definition which only included fatal injuries, to assess if similar trends were identified. Further, I would add further variables, for example; crash site, year, vehicle speed and road type, to assist in analyzing why variation exists in the level of injury sustained. Lastly, I would collaborate with others to agree on a common definition of severe injury to use for all analyzes. Such enhancements may allow us to further assess if the trends we identified continue to hold true when taking into account other variables associated with car crashes.</p>
 </section>
 </section>
@@ -5273,7 +5273,7 @@ Model 2: severe ~ age_group * vehicle_group + person_sex
 <span id="cb42-24"><a href="#cb42-24" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb42-25"><a href="#cb42-25" aria-hidden="true" tabindex="-1"></a>The scope of my investigation focuses on the victims&#39; characteristics. Specifically, I want to find out whether victims&#39; age plays any role in crash severity, whether this relation differs depending on the type of victim (pedestrian or cyclist) and whether vehicle type and victim&#39;s sex affect the results.</span>
 <span id="cb42-26"><a href="#cb42-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb42-27"><a href="#cb42-27" aria-hidden="true" tabindex="-1"></a><span class="fu">## Research question</span></span>
+<span id="cb42-27"><a href="#cb42-27" aria-hidden="true" tabindex="-1"></a><span class="fu">## Research Question</span></span>
 <span id="cb42-28"><a href="#cb42-28" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb42-29"><a href="#cb42-29" aria-hidden="true" tabindex="-1"></a>**Does the relationship between age and injury severity differ by vehicle type and between pedestrians and bicyclists? Does recorded sex matter?**</span>
 <span id="cb42-30"><a href="#cb42-30" aria-hidden="true" tabindex="-1"></a></span>
@@ -5281,7 +5281,7 @@ Model 2: severe ~ age_group * vehicle_group + person_sex
 <span id="cb42-32"><a href="#cb42-32" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb42-33"><a href="#cb42-33" aria-hidden="true" tabindex="-1"></a>For comparison of vehicles types, we restricted our attention to *persons struck by pedestrians in crashes with one vehicle only*, since this restriction tends to reduce significantly the proportion of bicycle trips. Comparisons of pedestrian-bicyclist and gender involve all persons.</span>
 <span id="cb42-34"><a href="#cb42-34" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb42-35"><a href="#cb42-35" aria-hidden="true" tabindex="-1"></a><span class="fu">## Data sources</span></span>
+<span id="cb42-35"><a href="#cb42-35" aria-hidden="true" tabindex="-1"></a><span class="fu">## Data Sources</span></span>
 <span id="cb42-36"><a href="#cb42-36" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb42-37"><a href="#cb42-37" aria-hidden="true" tabindex="-1"></a>I used our NYC Open Data Persons (<span class="in">`f55k-p6yu`</span>) and Vehicles (<span class="in">`bm4k-52h4`</span>) downloads; Crashes (<span class="in">`h9gi-nx95`</span>) provides context. Run this from the project root with CSVs in <span class="in">`data/collisions/`</span>.</span>
 <span id="cb42-38"><a href="#cb42-38" aria-hidden="true" tabindex="-1"></a></span>
@@ -5339,7 +5339,7 @@ Model 2: severe ~ age_group * vehicle_group + person_sex
 <span id="cb42-92"><a href="#cb42-92" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb42-93"><a href="#cb42-93" aria-hidden="true" tabindex="-1"></a>Person in NYC Open Data documents the victims&#39; details and the result; Vehicles describes the vehicle types and crashes. The police documentation is not a clinical register of injuries. We used the group&#39;s monthly data because one big API call failed.</span>
 <span id="cb42-94"><a href="#cb42-94" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb42-95"><a href="#cb42-95" aria-hidden="true" tabindex="-1"></a><span class="fu">### Downloading the datasets</span></span>
+<span id="cb42-95"><a href="#cb42-95" aria-hidden="true" tabindex="-1"></a><span class="fu">### Downloading The Datasets</span></span>
 <span id="cb42-96"><a href="#cb42-96" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb42-97"><a href="#cb42-97" aria-hidden="true" tabindex="-1"></a>This chunk of code represents the strategy used by the group to download the monthly APIs. This code is deliberately **not run by default** due to the fact that it will likely consume lots of storage space and make lots of API calls. The files can be obtained using this chunk once, deleting <span class="in">`eval: false`</span>.</span>
 <span id="cb42-98"><a href="#cb42-98" aria-hidden="true" tabindex="-1"></a></span>
@@ -5393,7 +5393,7 @@ Model 2: severe ~ age_group * vehicle_group + person_sex
 <span id="cb42-148"><a href="#cb42-148" aria-hidden="true" tabindex="-1"></a><span class="co"># fetch_monthly(&quot;h9gi-nx95&quot;, &quot;crashes&quot;)</span></span>
 <span id="cb42-149"><a href="#cb42-149" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb42-150"><a href="#cb42-150" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb42-151"><a href="#cb42-151" aria-hidden="true" tabindex="-1"></a><span class="fu">## Cleaning and severity</span></span>
+<span id="cb42-151"><a href="#cb42-151" aria-hidden="true" tabindex="-1"></a><span class="fu">## Cleaning And Severity</span></span>
 <span id="cb42-152"><a href="#cb42-152" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb42-153"><a href="#cb42-153" aria-hidden="true" tabindex="-1"></a>A **severe** case, in our classification, is when `person_injury == &quot;Killed&quot;` **or** when the value of <span class="in">`complaint`</span> refers to any of the severe injury types listed below. Those having <span class="in">`person_injury == &quot;Unspecified&quot;`</span> do not fall into the nonsevere classification and are dropped from the data. We use the age range 0-100 to be consistent with the analysis shown on the slides.</span>
 <span id="cb42-154"><a href="#cb42-154" aria-hidden="true" tabindex="-1"></a></span>
@@ -5453,19 +5453,19 @@ Model 2: severe ~ age_group * vehicle_group + person_sex
 <span id="cb42-210"><a href="#cb42-210" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(mahisa_severity <span class="sc">|&gt;</span> <span class="fu">count</span>(complaint, <span class="at">sort =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span> <span class="fu">head</span>(<span class="dv">15</span>))</span>
 <span id="cb42-211"><a href="#cb42-211" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb42-212"><a href="#cb42-212" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb42-213"><a href="#cb42-213" aria-hidden="true" tabindex="-1"></a>**Data-quality note.** The previous tests revealed unrealistic raw ages (both negative ages and very high ages into the thousands). Injury complaint names are not a diagnosis, and there might be serious injuries that are not specifically classified and may be missed, leading to classification errors. Severity indicator for fatalities is always 1 no matter the injury complaint.</span>
+<span id="cb42-213"><a href="#cb42-213" aria-hidden="true" tabindex="-1"></a>**Data-Quality Note.** The previous tests revealed unrealistic raw ages (both negative ages and very high ages into the thousands). Injury complaint names are not a diagnosis, and there might be serious injuries that are not specifically classified and may be missed, leading to classification errors. Severity indicator for fatalities is always 1 no matter the injury complaint.</span>
 <span id="cb42-214"><a href="#cb42-214" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb42-215"><a href="#cb42-215" aria-hidden="true" tabindex="-1"></a><span class="fu">### Why proportions matter</span></span>
+<span id="cb42-215"><a href="#cb42-215" aria-hidden="true" tabindex="-1"></a><span class="fu">### Why Proportions Matter</span></span>
 <span id="cb42-216"><a href="#cb42-216" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb42-217"><a href="#cb42-217" aria-hidden="true" tabindex="-1"></a>Initially, my intention was to look at the frequency of severe injuries for each category. However, it turned out that this approach would be incorrect since not all the categories have equal number of records. There are way more records for sedans compared to trucks, for example, the frequencies will only show which category is more frequent. I decided to look at the proportion of those who suffered a severe injury or death among those who were injured or killed.</span>
 <span id="cb42-218"><a href="#cb42-218" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb42-219"><a href="#cb42-219" aria-hidden="true" tabindex="-1"></a><span class="fu">### Data-quality decisions</span></span>
+<span id="cb42-219"><a href="#cb42-219" aria-hidden="true" tabindex="-1"></a><span class="fu">### Data-Quality Decisions</span></span>
 <span id="cb42-220"><a href="#cb42-220" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb42-221"><a href="#cb42-221" aria-hidden="true" tabindex="-1"></a>The original data had some impossible ages ranging from **-972** to **4,998**. Out of the **98,020** records of injured/killed pedestrian/bicyclist cases, **1,581** had an unusable age and **60** were out of the age 0–100 limit, reducing it to **96,379**. This higher age limit is more practical and less biological, and it excludes these records will introduce bias if the missing age is associated with different types of collisions.</span>
 <span id="cb42-222"><a href="#cb42-222" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb42-223"><a href="#cb42-223" aria-hidden="true" tabindex="-1"></a>The <span class="in">`person_injury`</span> variable has codes for <span class="in">`Injured`</span>, <span class="in">`Killed`</span>, and <span class="in">`Unspecified`</span>, but does not capture serious nonfatal injury. Therefore, we used the <span class="in">`complaints`</span> variable to determine some serious injuries where a fracture, internal injury, concussion, heavy bleeding, and many others qualify as a serious injury. This method is clear but has its weaknesses since sometimes the complaints can be vague or even incorrect. We have excluded all cases of unknown/unspecified injury status and missing/unknown sex when comparing sexes.</span>
 <span id="cb42-224"><a href="#cb42-224" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb42-225"><a href="#cb42-225" aria-hidden="true" tabindex="-1"></a><span class="fu">## Age and road-user type</span></span>
+<span id="cb42-225"><a href="#cb42-225" aria-hidden="true" tabindex="-1"></a><span class="fu">## Age And Road-User Type</span></span>
 <span id="cb42-226"><a href="#cb42-226" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb42-227"><a href="#cb42-227" aria-hidden="true" tabindex="-1"></a>In this first analysis the road-user comparison is made **without excluding bicyclists by a vehicle match**.</span>
 <span id="cb42-228"><a href="#cb42-228" aria-hidden="true" tabindex="-1"></a></span>
@@ -5493,11 +5493,11 @@ Model 2: severe ~ age_group * vehicle_group + person_sex
 <span id="cb42-252"><a href="#cb42-252" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb42-253"><a href="#cb42-253" aria-hidden="true" tabindex="-1"></a>In my previous run on RStudio, the 65+ group had **14.5% severe outcomes among pedestrians** and **12.6% among bicyclists**. Each time this document renders the results are re-computed from the CSVs above.</span>
 <span id="cb42-254"><a href="#cb42-254" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb42-255"><a href="#cb42-255" aria-hidden="true" tabindex="-1"></a><span class="fu">### Age patterns</span></span>
+<span id="cb42-255"><a href="#cb42-255" aria-hidden="true" tabindex="-1"></a><span class="fu">### Age Patterns</span></span>
 <span id="cb42-256"><a href="#cb42-256" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb42-257"><a href="#cb42-257" aria-hidden="true" tabindex="-1"></a>For pedestrians, severe injuries increase from **8.07%** for ages 0-17 years old to **14.5%** for ages 65+. For cyclists, the figures were **7.82%** and **12.6%** respectively. Both modes has similar age distribution trends, but pedestrian injury rates were slightly higher for each age bracket shown.</span>
 <span id="cb42-258"><a href="#cb42-258" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb42-259"><a href="#cb42-259" aria-hidden="true" tabindex="-1"></a><span class="fu">## Recorded sex</span></span>
+<span id="cb42-259"><a href="#cb42-259" aria-hidden="true" tabindex="-1"></a><span class="fu">## Recorded Sex</span></span>
 <span id="cb42-260"><a href="#cb42-260" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb42-263"><a href="#cb42-263" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
 <span id="cb42-264"><a href="#cb42-264" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: sex</span></span>
@@ -5524,13 +5524,13 @@ Model 2: severe ~ age_group * vehicle_group + person_sex
 <span id="cb42-285"><a href="#cb42-285" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb42-286"><a href="#cb42-286" aria-hidden="true" tabindex="-1"></a>Previous calculations show that **11.4% males vs 9.02% females in pedestrians** and **8.80% males vs 7.51% females in bicyclists**. These were not adjusted for anything, and therefore, they do not capture the influence of sex independently.</span>
 <span id="cb42-287"><a href="#cb42-287" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb42-288"><a href="#cb42-288" aria-hidden="true" tabindex="-1"></a><span class="fu">### Sex differences</span></span>
+<span id="cb42-288"><a href="#cb42-288" aria-hidden="true" tabindex="-1"></a><span class="fu">### Sex Differences</span></span>
 <span id="cb42-289"><a href="#cb42-289" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb42-290"><a href="#cb42-290" aria-hidden="true" tabindex="-1"></a>The severe effects were noted in **11.4%** of males and **9.02%** of females who sustained injuries resulting in death. For cyclists, these figures were **8.80%** and **7.51%**, respectively. The difference was more noticeable among pedestrians, however these figures are unadjusted and cannot determine the impact of sex.</span>
 <span id="cb42-291"><a href="#cb42-291" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb42-292"><a href="#cb42-292" aria-hidden="true" tabindex="-1"></a><span class="fu">## Age and vehicle type</span></span>
+<span id="cb42-292"><a href="#cb42-292" aria-hidden="true" tabindex="-1"></a><span class="fu">## Age And Vehicle Type</span></span>
 <span id="cb42-293"><a href="#cb42-293" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb42-294"><a href="#cb42-294" aria-hidden="true" tabindex="-1"></a>**Why confine?** Pedestrian information can&#39;t be correlated with a *specific* car involved in an accident based solely on `collision_id`. We choose accidents where there is **one unique, non-missing vehicle ID and one vehicle line**, and then we join this to pedestrian information on `collision_id`. This allows us to correlate one *known* vehicle, but not necessarily one that is verified as a striking vehicle. This introduces a bias; don’t use this information for **bicyclists**.</span>
+<span id="cb42-294"><a href="#cb42-294" aria-hidden="true" tabindex="-1"></a>**Why Confine?** Pedestrian information can&#39;t be correlated with a *specific* car involved in an accident based solely on `collision_id`. We choose accidents where there is **one unique, non-missing vehicle ID and one vehicle line**, and then we join this to pedestrian information on `collision_id`. This allows us to correlate one *known* vehicle, but not necessarily one that is verified as a striking vehicle. This introduces a bias; don’t use this information for **bicyclists**.</span>
 <span id="cb42-295"><a href="#cb42-295" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb42-298"><a href="#cb42-298" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
 <span id="cb42-299"><a href="#cb42-299" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: vehicle-join</span></span>
@@ -5566,11 +5566,11 @@ Model 2: severe ~ age_group * vehicle_group + person_sex
 <span id="cb42-329"><a href="#cb42-329" aria-hidden="true" tabindex="-1"></a><span class="fu">write_csv</span>(vehicle_severe_results, fs<span class="sc">::</span><span class="fu">path</span>(OUT_DIR, <span class="st">&quot;vehicle_age_severe.csv&quot;</span>))</span>
 <span id="cb42-330"><a href="#cb42-330" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb42-331"><a href="#cb42-331" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb42-332"><a href="#cb42-332" aria-hidden="true" tabindex="-1"></a><span class="fu">### Vehicle matching</span></span>
+<span id="cb42-332"><a href="#cb42-332" aria-hidden="true" tabindex="-1"></a><span class="fu">### Vehicle Matching</span></span>
 <span id="cb42-333"><a href="#cb42-333" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb42-334"><a href="#cb42-334" aria-hidden="true" tabindex="-1"></a>One crash identifier may correspond to one individual involved in multiple car accidents. It would mean either repetition of records or assigning an injury to a wrong vehicle. In order to prevent this situation, I limited the comparison of cars to crashes where one row for a single vehicle could be identified and the ID was available. The result of such restrictive comparison is **59,464** linked injured-or-killed individuals: **57,994 pedestrians** and **1,470 cyclists**. All cyclists were included in <span class="in">`Other`</span> group and not in sedans/SUVs/trucks groups, perhaps since a bicycle was considered as a single vehicle. It is not proven, however, so I am going to discuss sedan/SUV/trucks results for pedestrians only.</span>
 <span id="cb42-335"><a href="#cb42-335" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb42-336"><a href="#cb42-336" aria-hidden="true" tabindex="-1"></a><span class="fu">### Vehicle figure</span></span>
+<span id="cb42-336"><a href="#cb42-336" aria-hidden="true" tabindex="-1"></a><span class="fu">### Vehicle Figure</span></span>
 <span id="cb42-337"><a href="#cb42-337" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb42-338"><a href="#cb42-338" aria-hidden="true" tabindex="-1"></a>This is the graph I used in our presentation in R studio. The truck line is highest among age groups but the truck sample is smaller.</span>
 <span id="cb42-339"><a href="#cb42-339" aria-hidden="true" tabindex="-1"></a>Here is the code to reproduce this comparison from the CSVs so that the figure can be checked instead of relying on trust.</span>
@@ -5598,7 +5598,7 @@ Model 2: severe ~ age_group * vehicle_group + person_sex
 <span id="cb42-363"><a href="#cb42-363" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb42-364"><a href="#cb42-364" aria-hidden="true" tabindex="-1"></a>In my initial RStudio session, **pedestrians aged 65+** had proportions of severe outcome of **21.6% trucks**, **12.9% SUVs**, and **12.4% sedans**. This comparison is based on numbers, and there are far less trucks compared to sedans and SUVs.</span>
 <span id="cb42-365"><a href="#cb42-365" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb42-366"><a href="#cb42-366" aria-hidden="true" tabindex="-1"></a><span class="fu">### Vehicle findings</span></span>
+<span id="cb42-366"><a href="#cb42-366" aria-hidden="true" tabindex="-1"></a><span class="fu">### Vehicle Findings</span></span>
 <span id="cb42-367"><a href="#cb42-367" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb42-368"><a href="#cb42-368" aria-hidden="true" tabindex="-1"></a>The truck category immediately catched my attention. For all five age categories, pedestrians involved in crashes with the selected truck categories were more likely to sustain serious injuries than those involved in crashes with sedans or SUVs. This was most apparent when it came to **people aged 65 and above**, where **21.6% involved with trucks**, while those involved with **SUVs were 12.9%, and those involving sedans were 12.4%.** Even for the age group 18-34, the percentage involving trucks was **11.0%,** while those involving sedans and SUVs were **7.77%** and **6.88%** respectively.</span>
 <span id="cb42-369"><a href="#cb42-369" aria-hidden="true" tabindex="-1"></a></span>
@@ -5645,7 +5645,7 @@ Model 2: severe ~ age_group * vehicle_group + person_sex
 <span id="cb42-412"><a href="#cb42-412" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb42-413"><a href="#cb42-413" aria-hidden="true" tabindex="-1"></a>The Wilson 95% confidence intervals shows the uncertainty associated with subgroup size, particularly in the small truck groups. However, these intervals do not address any errors in the assignment of vehicles, missing outcomes, or differential exposures and crashes. Consequently, the confidence intervals must go along with the graph but not replace an analysis of bias.</span>
 <span id="cb42-414"><a href="#cb42-414" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb42-415"><a href="#cb42-415" aria-hidden="true" tabindex="-1"></a><span class="fu">## Interaction models</span></span>
+<span id="cb42-415"><a href="#cb42-415" aria-hidden="true" tabindex="-1"></a><span class="fu">## Interaction Models</span></span>
 <span id="cb42-416"><a href="#cb42-416" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb42-417"><a href="#cb42-417" aria-hidden="true" tabindex="-1"></a>These models help determine the consistency of observed differences with respect to **statistical interaction** but cannot be used to prove causation. The comparison is done between models with and without the interaction terms; the coefficients represent the odds in a sample of injured/killed cases.</span>
 <span id="cb42-418"><a href="#cb42-418" aria-hidden="true" tabindex="-1"></a></span>
@@ -5680,17 +5680,17 @@ Model 2: severe ~ age_group * vehicle_group + person_sex
 <span id="cb42-449"><a href="#cb42-449" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">anova</span>(v0, v1, <span class="at">test =</span> <span class="st">&quot;Chisq&quot;</span>))</span>
 <span id="cb42-450"><a href="#cb42-450" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb42-451"><a href="#cb42-451" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb42-452"><a href="#cb42-452" aria-hidden="true" tabindex="-1"></a>**Interpretation rule**: Small p-values may be interpreted as evidence for different age trends within this chosen sample, but not a causal effect of the vehicle. If sparse groups and instability are found, then the results should be reported with caution.</span>
+<span id="cb42-452"><a href="#cb42-452" aria-hidden="true" tabindex="-1"></a>**Interpretation Rule**: Small p-values may be interpreted as evidence for different age trends within this chosen sample, but not a causal effect of the vehicle. If sparse groups and instability are found, then the results should be reported with caution.</span>
 <span id="cb42-453"><a href="#cb42-453" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb42-454"><a href="#cb42-454" aria-hidden="true" tabindex="-1"></a><span class="fu">### Model interpretation</span></span>
+<span id="cb42-454"><a href="#cb42-454" aria-hidden="true" tabindex="-1"></a><span class="fu">### Model Interpretation</span></span>
 <span id="cb42-455"><a href="#cb42-455" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb42-456"><a href="#cb42-456" aria-hidden="true" tabindex="-1"></a>In order to determine if the relationship between age and severity of injury varied between different subgroups, I applied logistic regression models, both with and without interaction terms. For the age and road user type interaction term, p-value = 0.3594 and for the age and vehicle type interaction term, p-value = 0.3529. As both of the above values are greater than 0.05, there is no statistical evidence for either of the tests to suggest that the relationship varies in case of age and severity in these subgroups. It was interesting because from the graphs it could be seen that there were higher percentages of severe outcomes in case of older pedestrians and in case of truck involved accidents. But once again, it could mean that just because the difference can be seen graphically, it does not mean that there is any difference statistically.</span>
 <span id="cb42-457"><a href="#cb42-457" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb42-458"><a href="#cb42-458" aria-hidden="true" tabindex="-1"></a><span class="fu">### Sensitivity check</span></span>
+<span id="cb42-458"><a href="#cb42-458" aria-hidden="true" tabindex="-1"></a><span class="fu">### Sensitivity Check</span></span>
 <span id="cb42-459"><a href="#cb42-459" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb42-460"><a href="#cb42-460" aria-hidden="true" tabindex="-1"></a>My first code at analyzing the data was only based on death alone. In that case, the same general pattern emerged: the rate of fatalities was higher for older age and the pedestrian groups associated with trucks tended to have larger proportions. When my group members decided to define &quot;severe&quot; injuries more broadly, I re-ran the analysis instead of using the initial fatality graph. These new results capture some nonfatal severe injuries and therefore have larger percentages. Finding the same general patterns with both definitions adds credibility to the analysis, although it is not really an independent test of the coding of the complaints. It has also reminded me to define my numerator and denominator when showing percentages.</span>
 <span id="cb42-461"><a href="#cb42-461" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb42-462"><a href="#cb42-462" aria-hidden="true" tabindex="-1"></a><span class="fu">## Connection to earlier research</span></span>
+<span id="cb42-462"><a href="#cb42-462" aria-hidden="true" tabindex="-1"></a><span class="fu">## Connection To Earlier Research</span></span>
 <span id="cb42-463"><a href="#cb42-463" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb42-464"><a href="#cb42-464" aria-hidden="true" tabindex="-1"></a>My results relate to previous studies of pedestrian safety. Nicaj et al. (2006) identified the higher than average death rates among older New Yorkers; Roudsari et al. (2004) considered the variation in severity by type of vehicle. Complaint-based severe injuries have been included in my results, and therefore a comparison is not possible.</span>
 <span id="cb42-465"><a href="#cb42-465" aria-hidden="true" tabindex="-1"></a></span>
@@ -5701,7 +5701,7 @@ Model 2: severe ~ age_group * vehicle_group + person_sex
 <span id="cb42-470"><a href="#cb42-470" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Exposure and confounding**: Not knowing distance, speed of vehicles at time of crash, designation of striking vehicle in multi-vehicle crashes, and other factors. </span>
 <span id="cb42-471"><a href="#cb42-471" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Precision**: The narrower age categories for trucks have wider confidence intervals. Check interval before making any differences among groups.</span>
 <span id="cb42-472"><a href="#cb42-472" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb42-473"><a href="#cb42-473" aria-hidden="true" tabindex="-1"></a><span class="fu">### Future work</span></span>
+<span id="cb42-473"><a href="#cb42-473" aria-hidden="true" tabindex="-1"></a><span class="fu">### Future Work</span></span>
 <span id="cb42-474"><a href="#cb42-474" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb42-475"><a href="#cb42-475" aria-hidden="true" tabindex="-1"></a>I would enhance the association between vehicles and people (particularly for cyclists) in future work. I would also analyze both the wider definition of severe injury (as used in this work) and a definition which only included fatal injuries, to assess if similar trends were identified. Further, I would add further variables, for example; crash site, year, vehicle speed and road type, to assist in analyzing why variation exists in the level of injury sustained. Lastly, I would collaborate with others to agree on a common definition of severe injury to use for all analyzes. Such enhancements may allow us to further assess if the trends we identified continue to hold true when taking into account other variables associated with car crashes.</span>
 <span id="cb42-476"><a href="#cb42-476" aria-hidden="true" tabindex="-1"></a></span>
